@@ -1,0 +1,39 @@
+import Link from "next/link";
+import { logout } from "../actions";
+import { authorized } from "../store";
+import AdminLogin from "./login";
+import AdminNav from "./nav";
+
+export const dynamic = "force-dynamic";
+export const metadata = {
+  title: "Dashboard",
+  robots: { index: false, follow: false },
+};
+
+export default async function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  if (!(await authorized())) return <AdminLogin />;
+  return (
+    <div className="admin-shell">
+      <div className="admin-bar">
+        <Link href="/admin" className="admin-brand">
+          <img src="/logo.svg" alt="We Are Else" />
+          <span>Dashboard</span>
+        </Link>
+        <AdminNav />
+        <div className="admin-bar-actions">
+          <Link href="/" target="_blank" className="textlink">
+            View site ↗
+          </Link>
+          <form action={logout}>
+            <button className="textlink">Sign out</button>
+          </form>
+        </div>
+      </div>
+      <main className="admin-main">{children}</main>
+    </div>
+  );
+}
