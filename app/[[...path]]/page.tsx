@@ -134,7 +134,7 @@ export default async function Page(props: Props) {
       </div>
       {home && (
         <Link className="btn" href={url("process")}>
-          {nav[1][1]} <Arrow />
+          {nav[2][1]} <Arrow />
         </Link>
       )}
     </section>
@@ -182,7 +182,11 @@ export default async function Page(props: Props) {
   return (
     <>
       <Header fr={fr} />
-      <main lang={fr ? "fr" : "en"} className={home ? "home" : "inner"}>
+      <main
+        id="main"
+        lang={fr ? "fr" : "en"}
+        className={home ? "home" : "inner"}
+      >
         {home && (
           <div className="hero">
             <HeroArt />

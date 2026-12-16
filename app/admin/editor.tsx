@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { saveArticle, saveProject, type ContentState } from "../actions";
 import type { Article, Project } from "../cms";
 
@@ -26,6 +26,23 @@ export default function Editor({
     type === "project" ? saveProject : saveArticle,
     initialState,
   );
+  const [dirty, setDirty] = useState(false);
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (state.error) {
+      setDirty(true);
+      errorRef.current?.focus();
+    }
+  }, [state]);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
   const [title, setTitle] = useState(record?.title || "");
   const [slug, setSlug] = useState(record?.slug || "");
   const [slugTouched, setSlugTouched] = useState(Boolean(record?.slug));
@@ -74,7 +91,12 @@ export default function Editor({
           </Link>
         </div>
       </div>
-      <form action={action} className="panel admin-form">
+      <form
+        action={action}
+        className="panel admin-form"
+        onChange={() => setDirty(true)}
+        onSubmit={() => setDirty(false)}
+      >
         <input type="hidden" name="id" value={record?.id || ""} />
         <label className="full">
           Title
@@ -82,6 +104,7 @@ export default function Editor({
             name="title"
             required
             maxLength={160}
+            autoComplete="off"
             value={title}
             onChange={(event) => {
               setTitle(event.target.value);
@@ -95,6 +118,8 @@ export default function Editor({
             name="slug"
             required
             maxLength={80}
+            autoComplete="off"
+            spellCheck={false}
             value={slug}
             pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
             title="Lowercase letters, numbers and hyphens"
@@ -125,18 +150,26 @@ export default function Editor({
               <input
                 name="client"
                 maxLength={160}
+                autoComplete="off"
                 defaultValue={values.client}
               />
             </label>
             <label>
               Year
-              <input name="year" maxLength={20} defaultValue={values.year} />
+              <input
+                name="year"
+                maxLength={20}
+                inputMode="numeric"
+                autoComplete="off"
+                defaultValue={values.year}
+              />
             </label>
             <label className="full">
               Services
               <input
                 name="services"
                 maxLength={300}
+                autoComplete="off"
                 defaultValue={values.services}
                 placeholder="Product design, SaaS development, security review"
               />
@@ -169,7 +202,13 @@ export default function Editor({
           </label>
           {cover && (
             <div className="admin-cover-preview">
-              <img src={cover} alt="Current cover" />
+              <img
+                src={cover}
+                alt="Current cover"
+                width={400}
+                height={300}
+                loading="lazy"
+              />
               <label className="admin-check">
                 <input
                   type="checkbox"
@@ -182,7 +221,12 @@ export default function Editor({
           )}
         </div>
         {state.error && (
-          <p role="alert" className="admin-error full">
+          <p
+            ref={errorRef}
+            tabIndex={-1}
+            role="alert"
+            className="admin-error full"
+          >
             {state.error}
           </p>
         )}

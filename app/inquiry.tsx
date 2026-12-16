@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { content, slugs } from "./content";
 import { Arrow } from "./art";
@@ -17,10 +17,14 @@ export default function Inquiry({
   const { url, t, start, book, services } = content(fr);
   const [state, send, pending] = useActionState(submit, initialState);
   const [invalid, set] = useState(false);
+  const errorRef = useRef<HTMLParagraphElement>(null);
   const values = state.values;
+  useEffect(() => {
+    if (state.status && state.status !== "saved") errorRef.current?.focus();
+  }, [state]);
   if (state.status === "saved")
     return (
-      <div role="status" className="panel">
+      <div role="status" aria-live="polite" className="panel">
         <h2>{t("Thank you!", "Merci !")}</h2>
         <p>
           {booking
@@ -64,6 +68,9 @@ export default function Inquiry({
           ) {
             e.preventDefault();
             set(true);
+            e.currentTarget
+              .querySelector<HTMLInputElement>("[type=checkbox]")
+              ?.focus();
           }
         }}
       >
@@ -94,6 +101,7 @@ export default function Inquiry({
               type={type}
               name={name}
               autoComplete={name}
+              spellCheck={type === "email" ? false : undefined}
               maxLength={160}
               required={type !== "tel"}
               pattern={type === "text" ? ".*\\S.*" : undefined}
@@ -187,7 +195,7 @@ export default function Inquiry({
           </Link>
         </div>
         {state.status && (
-          <p className="full" role="alert">
+          <p ref={errorRef} tabIndex={-1} className="full" role="alert">
             {state.status === "invalid"
               ? t(
                   "Please check the fields and use a future time for calls.",

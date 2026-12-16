@@ -7,7 +7,14 @@ export function Footer({ fr, langHref }: { fr: boolean; langHref: string }) {
   return (
     <footer>
       <Link href={url()}>
-        <img className="logo" src="/logo.svg" alt="We Are Else" />
+        <img
+          className="logo"
+          src="/logo.svg"
+          alt="We Are Else"
+          width={299}
+          height={200}
+          loading="lazy"
+        />
       </Link>
       <span>© {new Date().getFullYear()} We Are Else</span>
       <Link href={url("work")}>Work</Link>

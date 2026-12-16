@@ -28,7 +28,7 @@ export default async function Articles({
         </Link>
       </div>
       {(query.saved || query.deleted) && (
-        <p className="admin-notice" role="status">
+        <p className="admin-notice" role="status" aria-live="polite">
           {query.saved ? "Article saved." : "Article deleted."}
         </p>
       )}
@@ -45,7 +45,13 @@ export default async function Articles({
           <article className="admin-entry" key={article.id}>
             <div className="admin-thumb">
               {article.cover ? (
-                <img src={article.cover} alt="" />
+                <img
+                  src={article.cover}
+                  alt=""
+                  width={240}
+                  height={180}
+                  loading="lazy"
+                />
               ) : (
                 <span>{article.title.slice(0, 1)}</span>
               )}

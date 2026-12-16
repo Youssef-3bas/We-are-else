@@ -91,9 +91,20 @@ export function Header({ fr }: { fr: boolean }) {
       }}
     >
       <Link href={url()} onClick={() => set(false)}>
-        <img className="logo" src="/logo.svg" alt="We Are Else" />
+        <img
+          className="logo"
+          src="/logo.svg"
+          alt="We Are Else"
+          width={299}
+          height={200}
+          fetchPriority="high"
+        />
       </Link>
-      <nav className={open ? "open" : ""}>
+      <nav
+        id="site-nav"
+        aria-label={t("Primary", "Navigation principale")}
+        className={open ? "open" : ""}
+      >
         {nav.map(([slug, name]) => (
           <Link
             key={slug}
@@ -113,7 +124,12 @@ export function Header({ fr }: { fr: boolean }) {
       </Link>
       <button
         className="menu"
-        aria-label="Menu"
+        aria-label={
+          open
+            ? t("Close menu", "Fermer le menu")
+            : t("Open menu", "Ouvrir le menu")
+        }
+        aria-controls="site-nav"
         aria-expanded={open}
         onClick={() => set(!open)}
       >

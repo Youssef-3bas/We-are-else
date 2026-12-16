@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { formatDateTime } from "../cms";
 import { database, requireAdmin } from "../store";
-import { update } from "../actions";
+import InquiryStatusForm from "./inquiry-status";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Inbox" };
@@ -57,7 +58,9 @@ export default async function Admin() {
                 >
                   {String(row.status)}
                 </span>
-                <span className="admin-date">{String(row.received)} UTC</span>
+                <span className="admin-date">
+                  {formatDateTime(String(row.received))}
+                </span>
               </div>
               <span className="admin-type">{String(row.type)}</span>
             </div>
@@ -75,24 +78,12 @@ export default async function Admin() {
                 </p>
               ))}
             </div>
-            <form action={update} className="admin-status-form">
-              <input type="hidden" name="id" value={String(row.id)} />
-              <label>
-                Status
-                <select name="status" defaultValue={String(row.status)}>
-                  {[
-                    "New",
-                    "Contacted",
-                    ...(row.type === "call" ? ["Confirmed"] : []),
-                    "Closed",
-                    "Delete",
-                  ].map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </label>
-              <button className="btn">Update</button>
-            </form>
+            <InquiryStatusForm
+              id={String(row.id)}
+              email={String(row.email)}
+              status={String(row.status)}
+              type={String(row.type)}
+            />
           </article>
         ))}
       </div>

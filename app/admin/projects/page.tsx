@@ -28,7 +28,7 @@ export default async function Projects({
         </Link>
       </div>
       {(query.saved || query.deleted) && (
-        <p className="admin-notice" role="status">
+        <p className="admin-notice" role="status" aria-live="polite">
           {query.saved ? "Project saved." : "Project deleted."}
         </p>
       )}
@@ -45,7 +45,13 @@ export default async function Projects({
           <article className="admin-entry" key={project.id}>
             <div className="admin-thumb">
               {project.cover ? (
-                <img src={project.cover} alt="" />
+                <img
+                  src={project.cover}
+                  alt=""
+                  width={240}
+                  height={180}
+                  loading="lazy"
+                />
               ) : (
                 <span>{project.title.slice(0, 1)}</span>
               )}

@@ -18,9 +18,15 @@ export default async function AdminLayout({
   if (!(await authorized())) return <AdminLogin />;
   return (
     <div className="admin-shell">
-      <div className="admin-bar">
+      <header className="admin-bar">
         <Link href="/admin" className="admin-brand">
-          <img src="/logo.svg" alt="We Are Else" />
+          <img
+            src="/logo.svg"
+            alt="We Are Else"
+            width={299}
+            height={200}
+            fetchPriority="high"
+          />
           <span>Dashboard</span>
         </Link>
         <AdminNav />
@@ -32,8 +38,10 @@ export default async function AdminLayout({
             <button className="textlink">Sign out</button>
           </form>
         </div>
-      </div>
-      <main className="admin-main">{children}</main>
+      </header>
+      <main id="main" className="admin-main">
+        {children}
+      </main>
     </div>
   );
 }

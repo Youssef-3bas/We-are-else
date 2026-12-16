@@ -12,7 +12,7 @@ export default function Missing() {
   return (
     <>
       <Header fr={false} />
-      <main className="inner notfound">
+      <main id="main" className="inner notfound">
         <Spark className="illustration" />
         <span className="eyebrow">404</span>
         <h1>Wrong somewhere.</h1>

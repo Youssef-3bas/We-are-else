@@ -81,7 +81,13 @@ export function ProjectCard({
     >
       <div className={`work-card-visual ${project.cover ? "has-cover" : ""}`}>
         {project.cover ? (
-          <img src={project.cover} alt="" loading="lazy" />
+          <img
+            src={project.cover}
+            alt=""
+            width={1200}
+            height={900}
+            loading="lazy"
+          />
         ) : (
           <div className="work-card-fallback">
             <Spark />
@@ -131,7 +137,7 @@ export function WorkIndex({ projects }: { projects: Project[] }) {
   return (
     <>
       <Header fr={false} />
-      <main className="inner cms">
+      <main id="main" className="inner cms">
         <section className="cms-head">
           <span className="eyebrow">Selected work</span>
           <h1>
@@ -181,7 +187,7 @@ export function JournalIndex({ articles }: { articles: Article[] }) {
   return (
     <>
       <Header fr={false} />
-      <main className="inner cms">
+      <main id="main" className="inner cms">
         <section className="cms-head">
           <span className="eyebrow">Journal</span>
           <h1>
@@ -241,7 +247,7 @@ export function ProjectPage({
         />
       )}
       <Header fr={false} />
-      <main className="inner cms">
+      <main id="main" className="inner cms">
         <article className="cms-article">
           <div className="cms-kicker">
             <span>Case study</span>
@@ -268,6 +274,9 @@ export function ProjectPage({
               className="cms-cover"
               src={project.cover}
               alt={`${project.title} cover`}
+              width={1200}
+              height={900}
+              fetchPriority="high"
             />
           )}
           <Markdown body={project.body} />
@@ -296,7 +305,7 @@ export function ArticlePage({
         />
       )}
       <Header fr={false} />
-      <main className="inner cms">
+      <main id="main" className="inner cms">
         <article className="cms-article journal-article">
           <div className="cms-kicker">
             <span>Journal</span>
@@ -312,6 +321,9 @@ export function ArticlePage({
               className="cms-cover"
               src={article.cover}
               alt={`${article.title} cover`}
+              width={1200}
+              height={900}
+              fetchPriority="high"
             />
           )}
           <Markdown body={article.body} />
