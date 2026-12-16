@@ -68,6 +68,18 @@ export default function Inquiry({
         }}
       >
         <input type="hidden" name="type" value={booking ? "call" : "project"} />
+        <div className="form-extra" aria-hidden="true">
+          <label>
+            Website
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              defaultValue=""
+            />
+          </label>
+        </div>
         {(
           [
             [t("Name", "Nom"), "name", "text"],
@@ -181,10 +193,15 @@ export default function Inquiry({
                   "Please check the fields and use a future time for calls.",
                   "Vérifiez les champs et choisissez une date future pour les appels.",
                 )
-              : t(
-                  "Could not save your inquiry. Please retry.",
-                  "Erreur lors de l’enregistrement. Réessayez.",
-                )}
+              : state.status === "rate_limited"
+                ? t(
+                    "Too many submissions. Please wait a few minutes before trying again.",
+                    "Trop de demandes envoyées. Veuillez patienter quelques minutes avant de réessayer.",
+                  )
+                : t(
+                    "Could not save your inquiry. Please retry.",
+                    "Erreur lors de l’enregistrement. Réessayez.",
+                  )}
           </p>
         )}
         <div className="full">

@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import next from "next";
 import { createServer } from "node:http";
+import { DatabaseSync } from "node:sqlite";
 import assert from "node:assert/strict";
 import sharp from "sharp";
 
@@ -825,6 +826,88 @@ try {
   });
   await p.getByText("Sign out").click();
   await p.waitForSelector("input[type=password]");
+
+  // Security check: honeypot silently rejects spam without saving to SQLite
+  const countInbox = () => {
+    const db = new DatabaseSync(join(dir, "inquiries.sqlite"));
+    try {
+      return Number(db.prepare("SELECT COUNT(*) AS n FROM inbox").get().n);
+    } finally {
+      db.close();
+    }
+  };
+  assert.equal(countInbox(), 2);
+  await p.goto("/contact");
+  await p.locator('[name="name"]').fill("Spam Bot");
+  await p.locator('[name="email"]').fill("bot@spam.example");
+  await p.locator('[name="organization"]').fill("Bot Corp");
+  await p.locator('[name="budget"]').fill("$1");
+  await p.locator('[name="timeline"]').fill("Now");
+  await p.locator('[name="message"]').fill("Buy cheap links");
+  await p.locator('[name="service"]').first().check();
+  await p.locator('[name="website"]').fill("https://spam.example", {
+    force: true,
+  });
+  await p.locator("form button").click();
+  await p.waitForSelector(".panel[role=status]");
+  assert.equal(
+    countInbox(),
+    2,
+    "Spam protection failed: honeypot submission was saved to inbox",
+  );
+
+  // Security check: 6th public inquiry submission within 15 minutes is rate-limited (4 earlier + 1 honeypot = 5)
+  await p.goto("/contact");
+  await p.locator('[name="name"]').fill("Flood User");
+  await p.locator('[name="email"]').fill("flood@example.org");
+  await p.locator('[name="organization"]').fill("Flood Inc");
+  await p.locator('[name="budget"]').fill("$10k");
+  await p.locator('[name="timeline"]').fill("Q4");
+  await p.locator('[name="message"]').fill("Sixth rapid submission");
+  await p.locator('[name="service"]').first().check();
+  await p.locator("form button").click();
+  await p.waitForSelector('p[role="alert"]');
+  assert.match(
+    await p.locator('p[role="alert"]').innerText(),
+    /too many submissions/i,
+    "Rate limit failed: expected rate-limit error on 6th inquiry submission",
+  );
+  assert.equal(
+    await p.locator('[name="message"]').inputValue(),
+    "Sixth rapid submission",
+    "Rate-limited submission should preserve form input",
+  );
+  assert.equal(
+    countInbox(),
+    2,
+    "Rate limit failed: rate-limited inquiry was saved to inbox",
+  );
+
+  // Security check: 5 failed admin logins trigger lockout (even a correct password is blocked on attempt 6)
+  await p.goto("/admin");
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    await p.locator("input[type=password]").fill(`wrong-guess-${attempt}`);
+    await p.getByRole("button", { name: "Sign in" }).click();
+    await p.waitForSelector(".admin-error");
+    assert.match(
+      await p.locator(".admin-error").innerText(),
+      /incorrect password/i,
+      `Expected incorrect password error on failed attempt ${attempt}`,
+    );
+  }
+  await p.locator("input[type=password]").fill(process.env.ADMIN_PASSWORD);
+  await p.getByRole("button", { name: "Sign in" }).click();
+  await p.waitForFunction(() =>
+    /too many failed sign-in attempts/i.test(
+      document.querySelector(".admin-error")?.textContent || "",
+    ),
+  );
+  assert.equal(
+    await p.locator(".admin-nav").count(),
+    0,
+    "Brute-force protection failed: admin login succeeded while rate-limited",
+  );
+
   assert.deepEqual(errors, []);
   console.log("Checks passed");
 } catch (error) {

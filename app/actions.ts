@@ -4,9 +4,26 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { authorized, database, signature } from "./store";
 import { slugs } from "./content";
+import {
+  INQUIRY_RATE_LIMIT,
+  LOGIN_RATE_LIMIT,
+  checkRateLimit,
+  consumeRateLimit,
+  getClientIp,
+  recordRateLimitHit,
+  resetRateLimit,
+} from "./rate-limit";
+
+const HONEYPOT_FIELD = "website";
+
+function passwordMatches(input: string, expected: string) {
+  const a = createHash("sha256").update(input).digest();
+  const b = createHash("sha256").update(expected).digest();
+  return timingSafeEqual(a, b);
+}
 
 export type InquiryValues = {
   name: string;
@@ -20,7 +37,7 @@ export type InquiryValues = {
   services: string[];
 };
 export type InquiryState = {
-  status: "" | "saved" | "invalid" | "error";
+  status: "" | "saved" | "invalid" | "error" | "rate_limited";
   values?: InquiryValues;
 };
 export type ContentValues = {
@@ -60,6 +77,20 @@ export async function submit(
       .getAll("service")
       .filter((v): v is string => typeof v === "string"),
   };
+  const ip = await getClientIp();
+  const limit = consumeRateLimit("inquiry", ip, INQUIRY_RATE_LIMIT);
+  if (!limit.allowed) {
+    console.warn(
+      `[rate-limit] Blocked inquiry submission from ${ip} (retry in ${limit.retryAfterSec}s)`,
+    );
+    return { status: "rate_limited", values };
+  }
+  if (raw(form, HONEYPOT_FIELD).trim()) {
+    console.warn(
+      `[spam] Rejected inquiry submission via hidden field from ${ip}`,
+    );
+    return { status: "saved" };
+  }
   const field = (name: string) => String(form.get(name) || "").trim();
   const type = field("type"),
     email = field("email"),
@@ -111,11 +142,22 @@ export async function submit(
   }
 }
 export async function login(_: string, form: FormData) {
-  if (
-    !process.env.ADMIN_PASSWORD ||
-    form.get("password") !== process.env.ADMIN_PASSWORD
-  )
+  const ip = await getClientIp();
+  const limit = checkRateLimit("login", ip, LOGIN_RATE_LIMIT);
+  if (!limit.allowed) {
+    const minutes = Math.max(1, Math.ceil(limit.retryAfterSec / 60));
+    console.warn(
+      `[rate-limit] Blocked admin login from ${ip} (retry in ${limit.retryAfterSec}s)`,
+    );
+    return `Too many failed sign-in attempts. Please wait ${minutes} minute${minutes === 1 ? "" : "s"} and try again.`;
+  }
+  const expected = process.env.ADMIN_PASSWORD;
+  const submitted = raw(form, "password");
+  if (!expected || !passwordMatches(submitted, expected)) {
+    recordRateLimitHit("login", ip, LOGIN_RATE_LIMIT);
     return "Incorrect password.";
+  }
+  resetRateLimit("login", ip);
   const until = String(Date.now() + 8 * 3600000);
   (await cookies()).set("else_admin", until + "." + signature(until), {
     httpOnly: true,
