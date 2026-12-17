@@ -17,6 +17,7 @@ export default async function Admin() {
     n: number;
   };
   db.close();
+  const formatCount = new Intl.NumberFormat("en").format;
   return (
     <section>
       <div className="admin-page-head">
@@ -27,15 +28,15 @@ export default async function Admin() {
         </div>
         <div className="admin-stats">
           <div>
-            <b>{rows.length}</b>
+            <b>{formatCount(rows.length)}</b>
             <span>inquiries</span>
           </div>
           <div>
-            <b>{projects.n}</b>
+            <b>{formatCount(projects.n)}</b>
             <span>projects</span>
           </div>
           <div>
-            <b>{articles.n}</b>
+            <b>{formatCount(articles.n)}</b>
             <span>articles</span>
           </div>
         </div>
@@ -43,8 +44,13 @@ export default async function Admin() {
       {!rows.length && (
         <div className="admin-empty">
           <p>No inquiries yet. The contact form is ready when you are.</p>
-          <Link href="/" className="btn" target="_blank">
-            View site ↗
+          <Link
+            href="/"
+            className="btn"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View site <span aria-hidden="true">↗</span>
           </Link>
         </div>
       )}

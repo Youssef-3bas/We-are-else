@@ -1,5 +1,6 @@
 "use client";
 import { deleteContent } from "../actions";
+import SubmitButton from "./submit-button";
 
 export default function DeleteButton({
   type,
@@ -24,7 +25,9 @@ export default function DeleteButton({
     >
       <input type="hidden" name="type" value={type} />
       <input type="hidden" name="id" value={id} />
-      <button className="textlink admin-danger">Delete</button>
+      <SubmitButton className="textlink admin-danger" pendingLabel="Deleting…">
+        Delete
+      </SubmitButton>
     </form>
   );
 }

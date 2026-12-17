@@ -82,8 +82,9 @@ export default function Editor({
               className="textlink"
               href={`/preview/${type}/${record.id}`}
               target="_blank"
+              rel="noopener noreferrer"
             >
-              Preview ↗
+              Preview <span aria-hidden="true">↗</span>
             </Link>
           )}
           <Link className="textlink" href={list}>
@@ -171,7 +172,7 @@ export default function Editor({
                 maxLength={300}
                 autoComplete="off"
                 defaultValue={values.services}
-                placeholder="Product design, SaaS development, security review"
+                placeholder="e.g. Product design, SaaS build, security review…"
               />
             </label>
           </>
@@ -198,7 +199,7 @@ export default function Editor({
               name="cover"
               accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
             />
-            <small>JPG, PNG, WebP, GIF or AVIF. Maximum 6 MB.</small>
+            <small>JPG, PNG, WebP, GIF or AVIF. Maximum 6&nbsp;MB.</small>
           </label>
           {cover && (
             <div className="admin-cover-preview">

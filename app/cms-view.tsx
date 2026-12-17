@@ -18,10 +18,18 @@ function Markdown({ body }: { body: string }) {
               <a
                 href={href}
                 target={external ? "_blank" : undefined}
-                rel={external ? "noreferrer" : undefined}
+                rel={external ? "noopener noreferrer" : undefined}
               >
                 {children}
               </a>
+            );
+          },
+          h1({ children }) {
+            return <h2>{children}</h2>;
+          },
+          img({ src, alt }) {
+            return (
+              <img src={src} alt={alt || ""} loading="lazy" decoding="async" />
             );
           },
         }}
@@ -46,7 +54,9 @@ function PreviewBar({
       <span>
         <b>{draft ? "Draft preview" : "Published preview"}</b> · {label}
       </span>
-      <Link href={backHref}>Back to editor ↗</Link>
+      <Link href={backHref}>
+        Back to editor <span aria-hidden="true">↗</span>
+      </Link>
     </div>
   );
 }
@@ -70,10 +80,13 @@ function CmsCta() {
 export function ProjectCard({
   project,
   index,
+  headingLevel = "h2",
 }: {
   project: Project;
   index: number;
+  headingLevel?: "h2" | "h3";
 }) {
+  const Heading = headingLevel;
   return (
     <Link
       className={`work-card work-card-${index % 3}`}
@@ -99,9 +112,11 @@ export function ProjectCard({
         <span>{project.client || "Case study"}</span>
         {project.year && <span>{project.year}</span>}
       </div>
-      <h2>{project.title}</h2>
+      <Heading>{project.title}</Heading>
       <p>{project.summary}</p>
-      <span className="textlink">Read case study ↗</span>
+      <span className="textlink">
+        Read case study <span aria-hidden="true">↗</span>
+      </span>
     </Link>
   );
 }
@@ -109,10 +124,13 @@ export function ProjectCard({
 export function ArticleRow({
   article,
   index,
+  headingLevel = "h2",
 }: {
   article: Article;
   index: number;
+  headingLevel?: "h2" | "h3";
 }) {
+  const Heading = headingLevel;
   return (
     <Link className="article-row" href={`/journal/${article.slug}`}>
       <span className="article-number">
@@ -121,9 +139,9 @@ export function ArticleRow({
       <div>
         <div className="article-meta">
           {formatDate(article.published_at || article.created_at)} ·{" "}
-          {readTime(article.body)} min read
+          {readTime(article.body)}&nbsp;min&nbsp;read
         </div>
-        <h2>{article.title}</h2>
+        <Heading>{article.title}</Heading>
         <p>{article.excerpt}</p>
       </div>
       <span className="article-arrow">
@@ -311,7 +329,7 @@ export function ArticlePage({
             <span>Journal</span>
             <span>
               {formatDate(article.published_at || article.created_at)} ·{" "}
-              {readTime(article.body)} min read
+              {readTime(article.body)}&nbsp;min&nbsp;read
             </span>
           </div>
           <h1>{article.title}</h1>

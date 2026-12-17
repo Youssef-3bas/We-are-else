@@ -34,6 +34,9 @@ export function Effects() {
     const cursor = cursorRef.current;
     const interactive =
       'a, button, summary, label, input, textarea, select, [role="button"]';
+    const textInput =
+      'input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="submit"]):not([type="button"]), textarea, [contenteditable="true"]';
+    const disabledSel = ':disabled, [aria-disabled="true"]';
     function pointer(e: PointerEvent) {
       if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
       if (cursor) {
@@ -41,6 +44,10 @@ export function Effects() {
         cursor.dataset.visible = "true";
         const target = e.target instanceof Element ? e.target : null;
         cursor.dataset.hover = target?.closest(interactive) ? "true" : "false";
+        cursor.dataset.text = target?.closest(textInput) ? "true" : "false";
+        cursor.dataset.disabled = target?.closest(disabledSel)
+          ? "true"
+          : "false";
       }
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       root.style.setProperty(

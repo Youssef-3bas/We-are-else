@@ -16,7 +16,9 @@ export function Footer({ fr, langHref }: { fr: boolean; langHref: string }) {
           loading="lazy"
         />
       </Link>
-      <span>© {new Date().getFullYear()} We Are Else</span>
+      <span>
+        © {new Date().getFullYear()} <span translate="no">We Are Else</span>
+      </span>
       <Link href={url("work")}>Work</Link>
       <Link href={url("journal")}>Journal</Link>
       <Link href={url("process")}>{t("Process", "Méthode")}</Link>

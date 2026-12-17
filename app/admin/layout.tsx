@@ -3,6 +3,7 @@ import { logout } from "../actions";
 import { authorized } from "../store";
 import AdminLogin from "./login";
 import AdminNav from "./nav";
+import SubmitButton from "./submit-button";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -31,11 +32,18 @@ export default async function AdminLayout({
         </Link>
         <AdminNav />
         <div className="admin-bar-actions">
-          <Link href="/" target="_blank" className="textlink">
-            View site ↗
+          <Link
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="textlink"
+          >
+            View site <span aria-hidden="true">↗</span>
           </Link>
           <form action={logout}>
-            <button className="textlink">Sign out</button>
+            <SubmitButton className="textlink" pendingLabel="Signing out…">
+              Sign out
+            </SubmitButton>
           </form>
         </div>
       </header>

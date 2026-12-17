@@ -1,5 +1,6 @@
 "use client";
 import { update } from "../actions";
+import SubmitButton from "./submit-button";
 
 export default function InquiryStatusForm({
   id,
@@ -42,7 +43,9 @@ export default function InquiryStatusForm({
           ))}
         </select>
       </label>
-      <button className="btn">Update</button>
+      <SubmitButton className="btn" pendingLabel="Updating…">
+        Update
+      </SubmitButton>
     </form>
   );
 }

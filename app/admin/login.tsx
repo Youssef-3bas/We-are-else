@@ -8,6 +8,9 @@ export default function AdminLogin() {
   useEffect(() => {
     if (matchMedia("(pointer: fine)").matches) passwordRef.current?.focus();
   }, []);
+  useEffect(() => {
+    if (error) passwordRef.current?.focus();
+  }, [error]);
   return (
     <main id="main" className="admin-login">
       <div>
@@ -31,10 +34,12 @@ export default function AdminLogin() {
               type="password"
               required
               autoComplete="current-password"
+              aria-invalid={Boolean(error) || undefined}
+              aria-describedby={error ? "login-error" : undefined}
             />
           </label>
           {error && (
-            <p role="alert" className="admin-error">
+            <p id="login-error" role="alert" className="admin-error">
               {error}
             </p>
           )}
@@ -43,7 +48,7 @@ export default function AdminLogin() {
           </button>
         </form>
         <p className="admin-login-note">
-          Access is limited to the We Are Else team.
+          Access is limited to the <span translate="no">We Are Else</span> team.
         </p>
       </div>
     </main>

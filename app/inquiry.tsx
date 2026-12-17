@@ -17,8 +17,13 @@ export default function Inquiry({
   const { url, t, start, book, services } = content(fr);
   const [state, send, pending] = useActionState(submit, initialState);
   const [invalid, set] = useState(false);
+  const [minTime, setMinTime] = useState<string | undefined>(undefined);
   const errorRef = useRef<HTMLParagraphElement>(null);
   const values = state.values;
+  useEffect(() => {
+    if (booking)
+      setMinTime(new Date(Date.now() + 3600000).toISOString().slice(0, 16));
+  }, [booking]);
   useEffect(() => {
     if (state.status && state.status !== "saved") errorRef.current?.focus();
   }, [state]);
@@ -55,7 +60,7 @@ export default function Inquiry({
               "Présentez votre produit pour un devis personnalisé.",
             )}{" "}
         <Link className="formlink" href={url(booking ? "contact" : "book")}>
-          {booking ? start : book} ↗
+          {booking ? start : book} <span aria-hidden="true">↗</span>
         </Link>
       </p>
       <form
@@ -119,8 +124,7 @@ export default function Inquiry({
               type="datetime-local"
               name="time"
               required
-              min={new Date(Date.now() + 3600000).toISOString().slice(0, 16)}
-              suppressHydrationWarning
+              min={minTime}
               defaultValue={values?.time ?? ""}
             />
           </label>
@@ -159,8 +163,8 @@ export default function Inquiry({
                 maxLength={160}
                 defaultValue={values?.budget ?? ""}
                 placeholder={t(
-                  "Amount and currency or TBD",
-                  "Montant et devise ou à définir",
+                  "e.g. $15,000 USD or TBD…",
+                  "ex. 15 000 € ou à définir…",
                 )}
               />
             </label>
@@ -172,8 +176,8 @@ export default function Inquiry({
                 maxLength={160}
                 defaultValue={values?.timeline ?? ""}
                 placeholder={t(
-                  "Target date or flexible",
-                  "Date prévue ou flexible",
+                  "e.g. Q3 2026 or flexible…",
+                  "ex. T3 2026 ou flexible…",
                 )}
               />
             </label>
@@ -190,7 +194,12 @@ export default function Inquiry({
           />
         </label>
         <div className="full">
-          <Link className="formlink" href={url("privacy")} target="_blank">
+          <Link
+            className="formlink"
+            href={url("privacy")}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             {t("Privacy Policy", "Confidentialité")}
           </Link>
         </div>

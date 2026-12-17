@@ -3,6 +3,7 @@ import { formatDate, listArticles, readTime } from "../../cms";
 import { setContentStatus } from "../../actions";
 import { requireAdmin } from "../../store";
 import DeleteButton from "../delete";
+import SubmitButton from "../submit-button";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Articles" };
@@ -63,7 +64,7 @@ export default async function Articles({
                 </span>
                 <span>
                   {formatDate(article.published_at || article.updated_at)} ·{" "}
-                  {readTime(article.body)} min read
+                  {readTime(article.body)}&nbsp;min&nbsp;read
                 </span>
               </div>
               <h2>
@@ -81,16 +82,18 @@ export default async function Articles({
                 className="textlink"
                 href={`/preview/article/${article.id}`}
                 target="_blank"
+                rel="noopener noreferrer"
               >
-                Preview ↗
+                Preview <span aria-hidden="true">↗</span>
               </Link>
               {article.status === "published" && (
                 <Link
                   className="textlink"
                   href={`/journal/${article.slug}`}
                   target="_blank"
+                  rel="noopener noreferrer"
                 >
-                  View ↗
+                  View <span aria-hidden="true">↗</span>
                 </Link>
               )}
               <form action={setContentStatus}>
@@ -101,9 +104,9 @@ export default async function Articles({
                   name="status"
                   value={article.status === "published" ? "draft" : "published"}
                 />
-                <button className="textlink">
+                <SubmitButton className="textlink" pendingLabel="Saving…">
                   {article.status === "published" ? "Unpublish" : "Publish"}
-                </button>
+                </SubmitButton>
               </form>
               <DeleteButton
                 type="article"

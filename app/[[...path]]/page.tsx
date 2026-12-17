@@ -81,7 +81,7 @@ export default async function Page(props: Props) {
         {services.map(([name, summary], i) => (
           <Link href={url(slugs[i])} key={name}>
             <Illustration i={i} />
-            <h3>{name}</h3>
+            {home ? <h3>{name}</h3> : <h2>{name}</h2>}
             <p>{summary}</p>
           </Link>
         ))}
@@ -127,7 +127,7 @@ export default async function Page(props: Props) {
         {process.map(([label, desc], i) => (
           <article key={label}>
             <b>0{i + 1}</b>
-            <h3>{label}</h3>
+            {home ? <h3>{label}</h3> : <h2>{label}</h2>}
             <p>{desc}</p>
           </article>
         ))}
@@ -227,12 +227,18 @@ export default async function Page(props: Props) {
                 </h2>
               </div>
               <Link className="textlink" href="/work">
-                {t("All work", "Tous les projets")} ↗
+                {t("All work", "Tous les projets")}{" "}
+                <span aria-hidden="true">↗</span>
               </Link>
             </div>
             <div className="home-work-grid">
               {projects.slice(0, 2).map((project, i) => (
-                <ProjectCard key={project.id} project={project} index={i} />
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  index={i}
+                  headingLevel="h3"
+                />
               ))}
             </div>
           </section>
@@ -275,12 +281,18 @@ export default async function Page(props: Props) {
                 <h2>{t("Notes from elsewhere.", "Notes d’ailleurs.")}</h2>
               </div>
               <Link className="textlink" href="/journal">
-                {t("All notes", "Tous les articles")} ↗
+                {t("All notes", "Tous les articles")}{" "}
+                <span aria-hidden="true">↗</span>
               </Link>
             </div>
             <div className="article-list">
               {articles.slice(0, 3).map((article, i) => (
-                <ArticleRow key={article.id} article={article} index={i} />
+                <ArticleRow
+                  key={article.id}
+                  article={article}
+                  index={i}
+                  headingLevel="h3"
+                />
               ))}
             </div>
           </section>
@@ -302,11 +314,11 @@ export default async function Page(props: Props) {
           </section>
         )}
         {page === "privacy" && (
-          <section className="text">
+          <section className="text privacy">
             <h1>{title}</h1>
             {privacy.map(([q, a]) => (
               <div key={q}>
-                <h3>{q}</h3>
+                <h2>{q}</h2>
                 <p>{a}</p>
               </div>
             ))}

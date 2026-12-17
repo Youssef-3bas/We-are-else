@@ -3,6 +3,7 @@ import { formatDate, listProjects } from "../../cms";
 import { setContentStatus } from "../../actions";
 import { requireAdmin } from "../../store";
 import DeleteButton from "../delete";
+import SubmitButton from "../submit-button";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Projects" };
@@ -78,16 +79,18 @@ export default async function Projects({
                 className="textlink"
                 href={`/preview/project/${project.id}`}
                 target="_blank"
+                rel="noopener noreferrer"
               >
-                Preview ↗
+                Preview <span aria-hidden="true">↗</span>
               </Link>
               {project.status === "published" && (
                 <Link
                   className="textlink"
                   href={`/work/${project.slug}`}
                   target="_blank"
+                  rel="noopener noreferrer"
                 >
-                  View ↗
+                  View <span aria-hidden="true">↗</span>
                 </Link>
               )}
               <form action={setContentStatus}>
@@ -98,9 +101,9 @@ export default async function Projects({
                   name="status"
                   value={project.status === "published" ? "draft" : "published"}
                 />
-                <button className="textlink">
+                <SubmitButton className="textlink" pendingLabel="Saving…">
                   {project.status === "published" ? "Unpublish" : "Publish"}
-                </button>
+                </SubmitButton>
               </form>
               <DeleteButton
                 type="project"
